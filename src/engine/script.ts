@@ -10,8 +10,8 @@ export const VOWEL = /[अ-औ]/
 export const VIRAMA = '्'
 
 /** The last "a" is silent in names of things (गीत, "git") but said in small words, verbs and words in य (तर, गरेर, समय). */
-const SAID = /(?:[ेए][रन]|[ेएिइै]छ|दैन|य|[ेएो]स|[ेै]ल)$|^(?:तर|अब|अझ|किन|होइन|हैन|छैन|तिर|बाहिर|सँग|.+सँग|बाट|मसँग|हुन|जान|खान|दिन|लिन|आउन|बरु|जब|तब|उति|यस|जस|कस|उस|मह|तह|.*ग्रह|सल्लाह)$/
-const SILENT_AFTER_ALL = /^(?:दिन|यस|जस|कस|उस|.*[ट-ढ].{0,2}[ेए][रन]|.{1,3}ेल|.{1,3}ेस)$/
+const SAID = /(?:(?:े|ए)(?:र|न)|(?:े|ए|ि|इ|ै)छ|दैन|य|(?:े|ए|ो)स|(?:े|ै)ल)$|^(?:तर|अब|अझ|किन|होइन|हैन|छैन|तिर|बाहिर|सँग|.+सँग|बाट|मसँग|हुन|जान|खान|दिन|लिन|आउन|बरु|जब|तब|उति|यस|जस|कस|उस|मह|तह|.*ग्रह|सल्लाह)$/
+const SILENT_AFTER_ALL = /^(?:दिन|यस|जस|कस|उस|.*[ट-ढ].{0,2}(?:े|ए)(?:र|न)|.{1,3}ेल|.{1,3}ेस)$/
 
 /**
  * Spells a word out as sounds. A consonant with nothing after it has an "a" nobody writes, so that gets a mark of its own:

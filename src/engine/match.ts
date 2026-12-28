@@ -83,7 +83,7 @@ export function createMatcher({ words, verbs, endings, tails }: Lexicon, habits:
   const verbRoots: Record<string, number> = {}
   for (const [stem, kind, cost] of verbs) {
     const least = best[kinds[kind]]
-    add((verbRoots[kind] ??= node(0)), spell(stem + 'ा').slice(0, -1) + (kind === 'p' && CONSONANT.test(stem.at(-1)!) ? '0' : ''), cost + least, kinds[kind])
+    add((verbRoots[kind] ??= node(0)), spell(stem + 'ा').slice(0, -1) + (kind === 'p' && CONSONANT.test(stem[stem.length - 1]) ? '0' : ''), cost + least, kinds[kind])
   }
   const roots = [wordRoot, ...Object.values(verbRoots)]
   const isEnding = new Map(Object.entries(kinds).map(([kind, root]) => [root, best[root] && kind]))

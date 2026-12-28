@@ -47,7 +47,9 @@ export function createGrammar({ verbs, endings }: Pick<Lexicon, 'verbs' | 'endin
 
   function work(word: string): Verb | null {
     if (BE[word]) return { person: BE[word], loose: false, order: false, stem: 'हो' }
-    if (BARE.has(word)) return { person: 2, loose: false, order: true, stem: word }
+    if (BARE.has(word) || (word.startsWith('न') && BARE.has(word.slice(1)))) return { person: 2, loose: false, order: true, stem: word }
+    // जाऊ, देऊ, नबोलाऊ
+    if (word.endsWith('ऊ')) for (const bare of [word, word.replace(/^न/, '')]) if (stems.has(bare.slice(0, -1)) || /^(?:देऊ|लेऊ|होऊ|जाऊ)$/.test(bare)) return { person: 2, loose: false, order: true, stem: bare.slice(0, -1) }
     if (NOT_AN_END.test(word)) return null
     for (const bare of word.startsWith('न') ? [word, word.slice(1)] : [word])
       for (let i = bare.length - 1; i > 0; i--) {
@@ -56,7 +58,7 @@ export function createGrammar({ verbs, endings }: Pick<Lexicon, 'verbs' | 'endin
         if (!kinds) continue
         const ending = bare.slice(i)
         if (![...kinds].some((kind) => known.get(kind)!.has(ending))) continue
-        if (LOOSE.test(ending)) return { person: 3, loose: true, order: false, stem }
+        if (LOOSE.test(ending) || ending === 'ने') return { person: 3, loose: true, order: false, stem }
         for (const [shape, person] of PERSON) if (shape.test(ending)) return { person, loose: false, order: /^(?:ू|ऊ|.*नुस्|.*नुहोस्|.*नोस्|.*देऊ|ओस्|ोस्)$/.test(ending), stem }
       }
     return null
@@ -87,8 +89,9 @@ export function agree(word: string, person: Person): string {
     swap(/औंला$/, 'औला')
   }
   if (person === 1) {
-    swap(/े$/, 'ें')
+    swap(/([^न])े$/, '$1ें')
     swap(/ए$/, 'एँ')
+    swap(/न्न$/, 'न्नँ')
     swap(/ऊ$/, 'ऊँ')
     swap(/ू$/, 'ूँ')
     swap(/ूला$/, 'ूँला')

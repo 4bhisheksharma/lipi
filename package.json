@@ -1,9 +1,9 @@
 {
   "name": "lipi",
   "private": true,
-  "version": "0.0.0",
+  "version": "1.0.0",
   "type": "module",
-  "description": "Write “mero name abhishek sharma ho” and get “मेरो नाम अभिषेक शर्मा हो।” It works as you type, and nothing leaves your browser.",
+  "description": "Write “mero name sita sharma ho” and get “मेरो नाम सीता शर्मा हो।” It works as you type, and nothing leaves your browser.",
   "scripts": {
     "dev": "vite",
     "build": "tsc -b && vite build",
@@ -12,6 +12,7 @@
   },
   "dependencies": {
     "@fontsource-variable/hanken-grotesk": "^6.0.0",
+    "@fontsource-variable/noto-serif-devanagari": "^6.0.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1"
   },
@@ -23,5 +24,7 @@
     "oxlint": "^1.98.0",
     "typescript": "~7.1.2",
     "vite": "^8.4.5"
-  }
+  },
+  "license": "SEE LICENSE IN LICENSE",
+  "homepage": "https://lipi.usethisweb.com"
 }

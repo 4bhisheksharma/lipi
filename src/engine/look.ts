@@ -36,6 +36,12 @@ const UNKNOWN = 6
 /** What a fixed spelling is ahead by. */
 const FIXED = 4
 
+const swallowed: Array<[RegExp, string, number]> = [
+  [/ira(?=k[oai]|x|ch)/, 'irahe', 2],
+  [/([aiu])(k[oai])$/, '$1e$2', 2.4],
+]
+const VERBAL = /(?:ेको|एको|ेर|एर|ने|नु|नुस्|नुहोस्|ा|दा|दै|े|ए|ी|ई|ऊ|औं|ौं|औ|ौ|ोस्|ओस्)$/
+
 export interface Lists {
   lexicon: Lexicon
   habits: Habits
@@ -70,6 +76,10 @@ export function createLook({ lexicon, habits, english }: Lists) {
       if (cost < (best.get(word) ?? Infinity)) best.set(word, cost)
     }
     for (const { word, cost } of find(typed)) add(word, cost)
+    // Talk swallows sounds: garirako is गरिरहेको, banako is बनाएको.
+    for (const [shape, full, price] of swallowed) if (shape.test(typed)) for (const { word, cost } of find(typed.replace(shape, full), 3)) add(word, cost + price)
+    // Any verb can be turned round with न.
+    if (/^na[^aeiou]..|^na(?:aa|u)/.test(typed)) for (const { word, cost } of find(typed.slice(2), 4)) if (VERBAL.test(word)) add(`न${word}`, cost + 3.6)
     const least = Math.min(...best.values())
     // A guess always has an answer, so names nobody listed still come out.
     for (const { word, cost } of guess(typed)) add(word, cost + UNKNOWN)

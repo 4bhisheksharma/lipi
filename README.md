@@ -1,32 +1,39 @@
-# React + TypeScript + Vite
+<p align="center"><img src="public/favicon.svg" width="88" height="88" alt=""></p>
 
-This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
+<h1 align="center">Lipi</h1>
 
-Currently, two official plugins are available:
+<p align="center">Type Nepali with English letters<br><a href="https://lipi.usethisweb.com">lipi.usethisweb.com</a></p>
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+![Three lines of Nepali in Devanagari on ruled paper, typed with English letters below](docs/wide.jpg)
 
-## React Compiler
+Most of us type Nepali with English letters, and everyone spells it their own way. Lipi reads it the way a friend would and writes it properly.
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+| You type | Lipi writes |
+| --- | --- |
+| mero naam sita sharma ho | मेरो नाम सीता शर्मा हो। |
+| k xa khabar | के छ खबर? |
+| 2 baje aauchu | २ बजे आउँछु। |
 
-## Expanding the Oxlint configuration
+## What you can do
 
-If you are developing a production application, we recommend enabling type-aware lint rules by installing `tsrs` and editing `.oxlintrc.json`:
+- Type any spelling, short forms and English words included
+- Tap a word to choose another. Lipi remembers what you pick
+- Get full stops and question marks added for you, or turn them off
+- Copy the text, or save it as a picture
+- Write privately: it all happens on your device, and nothing you type is sent anywhere
 
-```json
-{
-  "$schema": "./node_modules/oxlint/configuration_schema.json",
-  "plugins": ["react", "typescript", "oxc"],
-  "options": {
-    "typeAware": true
-  },
-  "rules": {
-    "react/rules-of-hooks": "error",
-    "react/only-export-components": ["warn", { "allowConstantExport": true }]
-  }
-}
-```
+<p align="center"><img src="docs/phone-1.jpg" width="260" alt="A short conversation being typed on a phone"></p>
 
-See the [Oxlint rules documentation](https://oxc.rs/docs/guide/usage/linter/rules) for the full list of rules and categories.
+It works on phones, tablets and computers. All the sound is made in the browser, and the speaker button turns it off.
+
+## Credits
+
+- Spellings learned from [Aksharantar](https://huggingface.co/datasets/ai4bharat/Aksharantar) by AI4Bharat ([paper](https://arxiv.org/abs/2205.03018)), CC BY and CC0.
+- Word counts from [Nepali Flow Colloquial](https://huggingface.co/datasets/Boredoom17/Nepali-Flow-Colloquial) by Aadarsha Chhetri, CC BY 4.0, and [CC-100 Nepali](https://huggingface.co/datasets/himalaya-ai/cc100-nepali), CC0. Only words, word pairs and counts were kept, no sentences.
+- Set in Hanken Grotesk and Noto Serif Devanagari, under the SIL Open Font License, served by way of [Fontsource](https://fontsource.org).
+
+## Licence
+
+© 2026 Abhishek Sharma. All rights reserved. See [LICENSE](LICENSE). The work of others is listed in [licences.txt](public/licences.txt).
+
+Part of [Use This Web](https://usethisweb.com), a collection of small sites.

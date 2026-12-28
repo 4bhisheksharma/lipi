@@ -42,10 +42,10 @@ interface Word {
 const set = (list: string) => new Set(list.split(' '))
 
 const PATTERN =
-  /(?<raw>(?:https?:\/\/|www\.)\S+|[\w.+-]+@[\w-]+(?:\.[\w-]+)+|[@#]\w+|[\w-]+\.(?:com|org|net|np|io|app|edu|gov)\b(?:[./]\S*)?|(?<![^\s])(?:[:;=]['’-]?[)(DPpOo3*|/\\]+|<3+|[xX]D)(?![^\s]))|(?<initials>(?:[A-Za-z]\.){2,}(?:[A-Za-z](?![A-Za-z]))?)|(?<number>\d+(?:[.,:/-]\d+)*)(?<nth>(?:st|nd|rd|th)\b)?|(?<word>[A-Za-z]+(?:['’][A-Za-z]+)*)|(?<line>\n)|(?<space>[^\S\n]+)|(?<bar>\|{1,2})|(?<dots>\.{2,}|…)|(?<dot>\.)|(?<other>[^])/gu
+  /(?<raw>(?:https?:\/\/|www\.)\S+|[\w.+-]+@[\w-]+(?:\.[\w-]+)+|[@#]\w+|[\w-]+\.(?:com|org|net|np|io|app|edu|gov)\b(?:[./]\S*)?|(?:[:;=]['’-]?[)(DPpOo3*|/\\]+|<3+|[xX]D)(?![^\s]))|(?<initials>(?:[A-Za-z]\.){2,}(?:[A-Za-z](?![A-Za-z]))?)|(?<number>\d+(?:[.,:/-]\d+)*)(?<nth>(?:st|nd|rd|th)\b)?|(?<word>[A-Za-z]+(?:['’][A-Za-z]+)*)|(?<line>\n)|(?<space>[^\S\n]+)|(?<bar>\|{1,2})|(?<dots>\.{2,}|…)|(?<dot>\.)|(?<other>[^])/gu
 
 const LINKS = set('र अनि तर वा अथवा कि किनकि किनभने भने त नि है नै पनि चाहिँ पो रे न यदि त्यसैले भनेर तब ल लौ ओहो आहा अरे ए हे मात्र मात्रै बरु जब नत्र')
-const WHEN = set('अब आज हिजो भोलि पर्सि अस्ति अहिले अझै अझ फेरि पछि अघि पहिले पहिला कहिले कहिलेकाहीँ सधैं कहिल्यै यसपालि त्यसपछि राति बिहान बेलुका दिउँसो साँझ भर्खर तुरुन्तै नमस्ते नमस्कार हेलो हाई धन्यवाद कहाँ किन कसरी सायद शायद यसरी त्यसरी यहाँ त्यहाँ')
+const WHEN = set('अब आज हिजो भोलि पर्सि अस्ति अहिले अझै अझ फेरि पछि अघि पहिले पहिला कहिले कहिलेकाहीँ सधैं कहिल्यै यसपालि त्यसपछि राति बिहान बेलुका दिउँसो साँझ बिना भर्खर तुरुन्तै नमस्ते नमस्कार हेलो हाई धन्यवाद कहाँ किन कसरी सायद शायद यसरी त्यसरी यहाँ त्यहाँ')
 const PEOPLE = set('दाइ दिदी भाइ बहिनी सर म्याडम मिस साथी यार हजुर गुरु आमा बुबा बुवा बाबा बा काका काकी मामा अंकल आन्टी ब्रो बाबु नानी तिमी तपाईं हामी उनी उहाँ मान्छे केटा केटी मानिस व्यक्ति बुढा बुढी')
 /** यो and ऊ change before an ending: यो + को is यसको. */
 const BEFORE: Record<string, string> = { यो: 'यस', त्यो: 'त्यस', ऊ: 'उस', यी: 'यिन', ती: 'तिन' }
@@ -68,6 +68,12 @@ const I = set('म मैले')
 const WE = set('हामी हामीले हामीहरू हामीहरूले')
 const YOU = set('तिमी तिमीले तिमीहरू तिमीहरूले तँ तैंले')
 
+/** Pani is "also" far more often than it is "water", so water needs a hand: it falls, gets drunk, is hot or cold. */
+const WET = /^(?:पर्\u200d?[यछनद]|परे|परि|पि[उएयऊ]|तता|उमाल|भर|रोकि|चुहि)/
+const HANDED = /^(?:देऊ|दे$|दिनु|ल्याऊ|ल्याइ|खाऊ|खान|खाने)/
+const JUGS = set('तातो चिसो सफा गिलास ग्लास बोतल लिटर मनतातो खाने पिउने दर्के')
+const water = (left: string, right: string) => (WET.test(right) || JUGS.has(left) ? 9 : (left === '^' || left === 'मलाई') && HANDED.test(right) ? 11 : 0)
+
 const nagari = (digits: string) => digits.replace(/\d/g, (d) => String.fromCharCode(0x966 + Number(d)))
 const spelt = (word: string) => [...word.toLowerCase()].map((letter) => letters[letter] ?? '').join('')
 const TITLES = set('dr er mr mrs ms prof adv rs no st')
@@ -83,7 +89,7 @@ export function createWriter(data: Data) {
   /** A verb that has closed its clause. (सुन and बस are left out: they are nouns too.) */
   const closed = (word: string) => {
     const found = ends(word)
-    return !!found && !(found.order && !/[ऊ्]$/.test(word))
+    return !!found && !(found.order && !/(?:ऊ|\u094d)$/.test(word))
   }
 
   function start(typed: string, from: number, follows: boolean, shouting: boolean, choices: Choices, before?: Word): Word {
@@ -169,7 +175,7 @@ export function createWriter(data: Data) {
       const verbNext = after && ends(after.word)
       if (ending === 'को') {
         // Who is it? Or whose?
-        if (last === 'को' || (verbNext && (last in BEFORE || last === 'म' || last === 'तिमी' || last === 'हामी' || (PEOPLE.has(last) && !words[i + 2] && verbNext.stem === 'हो')))) {
+        if (last === 'को' || after?.key === 'ko' || (verbNext && (last in BEFORE || last === 'म' || last === 'तिमी' || last === 'हामी' || (PEOPLE.has(last) && !words[i + 2] && verbNext.stem === 'हो')))) {
           alone('को')
           continue
         }
@@ -214,7 +220,7 @@ export function createWriter(data: Data) {
         let best = Infinity
         for (const { word: text, cost } of word.found) {
           if (cost > word.found[0].cost + 12) break
-          const total = cost - (pairs.get(`${left} ${text}`) ?? 0) - (pairs.get(`${text} ${right}`) ?? 0)
+          const total = cost - (pairs.get(`${left} ${text}`) ?? 0) - (pairs.get(`${text} ${right}`) ?? 0) - (text === 'पानी' ? water(left, right) : 0)
           if (total < best) {
             best = total
             word.word = text
@@ -231,7 +237,7 @@ export function createWriter(data: Data) {
     for (let i = 0; i < words.length - 1; i++) {
       if (words[i + 1].joined || !marks) continue
       const found = ends(text(i))
-      if (!found || (found.order && !/[ऊ्]$/.test(text(i))) || /[ेए]$/.test(text(i)) || !STARTS.has(text(i + 1))) continue
+      if (!found || (found.order && !/(?:ऊ|\u094d)$/.test(text(i))) || /(?:े|ए)$/.test(text(i)) || !STARTS.has(text(i + 1))) continue
       const rest = words.slice(i + 1)
       const clause = words.slice(from, i + 1)
       if (clause.some((word) => LEANS.has(word.word) || word.word === 'थाहा') || THINKS.test(found.stem) || !rest.some((word) => closed(word.word))) continue
@@ -246,6 +252,11 @@ export function createWriter(data: Data) {
   function finish(words: Word[], last: boolean): string {
     let end = words.length - 1
     while (end > 0 && (AFTER.has(words[end].word) || words[end].joined) && !ends(words[end].word)) end--
+    // The verb may come early in talk: कस्तो छ तिमीलाई?
+    if (!verb(words[end].word)) for (let i = end - 1; i > 0 && i >= end - 3 && !LINKS.has(words[end].word); i--) if (!words[i].joined && closed(words[i].word)) {
+      end = i
+      break
+    }
     const spoken = words.map((word) => word.word)
     const asks = spoken.some((word, i) => ASKS.has(word) && !words[i].joined && !(word === 'के' && i === words.length - 1 && i > 1) && spoken[i + 1] !== 'भने' && !(HOW.has(word) && spoken.slice(i + 1, i + 3).some((next) => PRAISE.has(next))))
     const praise = spoken.some((word, i) => HOW.has(word) && spoken.slice(i + 1, i + 3).some((next) => PRAISE.has(next)))
@@ -270,10 +281,10 @@ export function createWriter(data: Data) {
       else if (!who) {
         // Khana khaye: with nobody else about, the one talking did it.
         const others = spoken.some((other, j) => j < i && (PEOPLE.has(other) || /..(?:ले|हरू|हरूले)$/.test(other)))
-        who = found.person === 11 || found.person === 2 ? 2 : open && found.person <= 3 && !others && !asks && last && words.length <= 4 && !impersonal(found) ? 1 : found.person
+        who = /ौं?ला$/.test(word.word) ? 11 : found.person === 11 || found.person === 2 ? 2 : open && found.person <= 3 && !others && !asks && last && words.length <= 4 && !impersonal(found) ? 1 : found.person
         if (found.person === 1) who = 1
-      }
-      if (who === 1 && found.person === 2 && !/[ऊू]$/.test(word.word)) continue
+      } else if (who !== 1 && /ू$/.test(word.word) && spoken.some((other) => I.has(other))) who = 1
+      if (who === 1 && found.person === 2 && !/(?:ऊ|\u0942)$/.test(word.word)) continue
       const changed = agree(word.word, who)
       if (changed !== word.word) {
         word.extra = [changed, word.word]
@@ -284,9 +295,14 @@ export function createWriter(data: Data) {
     const final = verb(spoken[end].slice(spoken[end].lastIndexOf(' ') + 1))
     const phrase = spoken.join(' ')
     if (!final) return asks && /ने$/.test(spoken[end]) ? '?' : ''
-    if (final.order && !/[ऊ्]$/.test(spoken[end]) && words.length < 2) return ''
+    if (final.order && !/(?:ऊ|\u094d)$/.test(spoken[end]) && words.length < 2) return ''
     if (praise) return '!'
-    if (/(?:^| )थाहा (?:छ|छैन)/.test(phrase) && !/^(?:के|तिमी|तपाईं)/.test(phrase)) return '।'
+    if (/(?:^| )थाहा (?:छ|छैन)/.test(phrase)) return /^(?:के|तिमी|तपाईं|हजुर|कस)/.test(phrase) ? '?' : '।'
+    if (/^साँच्च[ीै] हो/.test(phrase)) return '?'
+    // चिया खाने?
+    if (/ने$/.test(spoken[end])) return asks || (!person && last && words.length > 1 && words.length <= 4 && !WHEN.has(spoken[0])) ? '?' : ''
+    // म जाऊँ? Asking leave.
+    if (person === 1 && /(?:ऊ|\u0942)ँ$/.test(words[end].word)) return '?'
     if (asks || spoken.some((word) => ASKS.has(word.split(' ')[0]) && word.includes(' '))) return '?'
     const tail = spoken[spoken.length - 1]
     if (tail === 'कि' || (tail === 'र' && end === words.length - 2)) return '?'
@@ -312,7 +328,7 @@ export function createWriter(data: Data) {
         const word = words[i]
         const at = places[i]
         const small = endingFor.has(word.key) || word.key === 'm'
-        const options = [...new Set([word.word, ...(word.extra ?? []), ...word.found.filter(({ cost }) => cost < word.found[0].cost + 14).map((found) => found.word)])].filter(Boolean).slice(0, 6)
+        const options = [...new Set([word.word, ...(word.extra ?? []), ...word.found.filter(({ cost }) => cost < word.found[0].cost + 11).map((found) => found.word)])].filter(Boolean).slice(0, 6)
         pieces[at] = { from: word.from, to: word.to, text: word.word, options: [...options.filter((option) => option !== word.typed), word.typed], key: small ? `${words[i - 1]?.key ?? ''} ${word.key}` : word.key }
         const mark = added.get(word)
         if (mark) pieces.splice(at + 1, 0, { from: word.to, to: word.to, text: mark, added: true })
