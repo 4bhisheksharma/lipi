@@ -2,10 +2,10 @@ import { useEffect, useLayoutEffect, useMemo, useRef, useState, type KeyboardEve
 import type { Choices, Piece } from './engine/sentence.ts'
 import { Bar } from './kit/Bar.tsx'
 import { calm } from './kit/frame.ts'
+import { Help } from './kit/Help.tsx'
 import { Icon } from './kit/Icon.tsx'
 import { recall, remember } from './kit/memory.ts'
 import { copy } from './kit/share.ts'
-import { Sheet } from './kit/Sheet.tsx'
 import { sendPicture } from './picture.ts'
 import { copied, startMusic, wrote } from './sound.ts'
 import { createAsker } from './writer.ts'
@@ -217,7 +217,7 @@ export default function App() {
   return (
     <div className="page" ref={page}>
       <Bar name="Lipi">
-        <button type="button" className="tool" aria-label="How it works" title="How it works" onClick={() => setHelp(true)}>
+        <button type="button" className="tool" aria-label="Help" title="Help" onClick={() => setHelp(true)}>
           <Icon name="help" />
         </button>
       </Bar>
@@ -315,8 +315,17 @@ export default function App() {
       <p className={note && note !== 'Copied' ? 'note' : 'hush'} role="status">
         {note}
       </p>
-      <Sheet open={help} title="How it works" onClose={() => setHelp(false)}>
-        <p>Type Nepali the way you would in a message. Any spelling will do.</p>
+      <Help
+        open={help}
+        title="How it works"
+        onClose={() => setHelp(false)}
+        steps={[
+          ['Type', 'Write Nepali in English letters, the way you would in a message.'],
+          ['Fix a word', 'Tap it and pick another. Lipi remembers what you picked.'],
+          ['Red marks', 'These were added for you. The ।? button turns them off.'],
+          ['Private', 'Nothing you type leaves your device.'],
+        ]}
+      >
         <dl className="lessons">
           {lessons.map(([typed, written]) => (
             <div key={typed}>
@@ -325,10 +334,7 @@ export default function App() {
             </div>
           ))}
         </dl>
-        <p>If a word comes out wrong, tap it and pick another. Lipi remembers what you picked. The last choice keeps your own letters.</p>
-        <p>Marks in red were added for you. Turn them off with the button marked ।?</p>
-        <p>It all happens on your device. Nothing you type is sent anywhere.</p>
-      </Sheet>
+      </Help>
     </div>
   )
 }
