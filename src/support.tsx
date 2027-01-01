@@ -8,6 +8,6 @@ import { Support } from './kit/Support.tsx'
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
-    <Support siteName="Lipi" />
+    <Support siteName="Lipi" line="If Lipi helped you write something nice to somebody, that already makes me happy. So does momo." />
   </StrictMode>,
 )

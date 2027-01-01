@@ -1,0 +1,33 @@
+/* The page for addresses that lead nowhere. */
+.lost-code {
+  font-family: var(--nepali);
+  font-weight: 700;
+}
+
+/* Nepali figures hang from the line, and its nought is the small one. */
+.lost-code .nepali {
+  top: 0.07em;
+}
+
+.lost-zero {
+  width: calc(var(--u) * 0.54);
+  height: calc(var(--u) * 0.54);
+  transition: transform 600ms cubic-bezier(0.3, 1.5, 0.6, 1);
+}
+
+.lost[data-on] .lost-zero {
+  transform: rotate(360deg);
+}
+
+.lost-code .english {
+  display: none;
+  font-family: var(--font);
+}
+
+.lost[data-on] .english {
+  display: block;
+}
+
+.lost[data-on] .nepali {
+  display: none;
+}
